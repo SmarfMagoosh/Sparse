@@ -1,0 +1,24 @@
+%%
+%language Test
+%start expr
+%%
+
+%ast : Term(lhs: TestAst, rhs: TestAst, plus: Boolean)
+    | Factor(lhs: TestAst, rhs: TestAst, times: Boolean)
+    | Literal(value: Int)
+
+%grammar
+
+expr : term                 { $1 }
+    | term PLUS expr        { Term($1, $3, true) }
+    | term MINUS expr       { Term($1, $3, false) }
+    ;
+
+term : factor               { $1 }
+    | factor TIMES expr     { Factor($1, $3, true) }
+    | factor DIV expr       { Factor($1, $3, false) }
+    ;
+
+factor : INT                { Literal($1.lexeme.toInt) }
+    | LPAREN expr RPAREN    { $2 }
+    ;
